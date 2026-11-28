@@ -77,7 +77,10 @@ fn schema_demo(path: &Path) -> Result<Generation, Box<dyn Error>> {
     let schema = serde_json::from_slice(&schema_bytes)?;
     let grammar = json_schema::compile(&schema)?;
     let input = read_bounded(io::stdin().lock(), MAX_CANDIDATE_INPUT, "candidate")?;
-    let bytes = input.trim_ascii();
+    let is_content = |&byte: &u8| !matches!(byte, b' ' | b'\t' | b'\r' | b'\n');
+    let start = input.iter().position(is_content).unwrap_or(input.len());
+    let end = input.iter().rposition(is_content).map_or(start, |last| last + 1);
+    let bytes = &input[start..end];
     let mut vocabulary: Vec<Vec<u8>> = (0..=u8::MAX).map(|byte| vec![byte]).collect();
     vocabulary.push(vec![]);
     let mut source = CandidateLogits { bytes, offset: 0 };
@@ -88,7 +91,7 @@ fn schema_demo(path: &Path) -> Result<Generation, Box<dyn Error>> {
         DecodeOptions { eos: BYTE_EOS, max_tokens: bytes.len(), temperature: 0.0, seed: 0 },
     )
     .map_err(|err| match err {
-        DecodeError::NoViableToken => format!("candidate rejected at byte {}", source.offset).into(),
+        DecodeError::NoViableToken => format!("candidate rejected at byte {}", start + source.offset).into(),
         _ => err.into(),
     })
 }
