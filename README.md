@@ -1,14 +1,18 @@
 # Grammar-constrained decoding
 
+## What it is
+
 A Rust sampler that constrains model output to a grammar, including JSON from supported schemas.
 
-## Run the fixture
+## How to run
 
 The demo prints a JSON tool call.
 
 ```sh
 cargo run --locked --release
 ```
+
+## Other things
 
 - [JSON Schema and supported features](docs/reference.md#decode-with-a-json-schema)
 - [Run TinyStories with llama.cpp](docs/reference.md#run-a-real-model-with-llamacpp)
