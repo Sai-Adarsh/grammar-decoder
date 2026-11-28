@@ -76,6 +76,20 @@ fn fixture_and_schema_entry_points_decode_valid_json() {
 }
 
 #[test]
+fn schema_cli_trims_only_json_whitespace_and_reports_stdin_offsets() {
+    let work = Work::new();
+    let path = work.write("integer.json", br#"{"type":"integer"}"#);
+    let args = ["--schema", path.to_str().unwrap()];
+    let out = cli(&args, b"\r\t 1 \n");
+    assert!(out.status.success(), "{:?}", out.stderr);
+    assert_eq!(out.stdout, b"1\n");
+
+    failure(cli(&args, b"\x0c1"), "candidate rejected at byte 0");
+    failure(cli(&args, b"1\x0c"), "candidate rejected at byte 1");
+    failure(cli(&args, b" \t\n\rx"), "candidate rejected at byte 4");
+}
+
+#[test]
 fn schema_cli_rejects_partial_or_oversized_documents() {
     let work = Work::new();
     let path = work.write("number.json", br#"{"type":"integer"}"#);
