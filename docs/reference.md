@@ -26,6 +26,7 @@ The CLI reads a compact JSON candidate from stdin. A fixture assigns a score to 
 ### Supported schema constructs
 
 The compiler implements a subset of [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-validation).
+Both CLI commands that read a schema reject duplicate JSON member names, including in nested schemas and literal values.
 
 - Closed objects with `additionalProperties: false`, declared `properties`, and optional `required`. Fields appear in schema order and can be omitted unless required.
 - Arrays with one `items` schema. An array may be empty.
