@@ -90,6 +90,26 @@ fn schema_cli_trims_only_json_whitespace_and_reports_stdin_offsets() {
 }
 
 #[test]
+fn schema_cli_rejects_duplicate_object_members_before_decoding() {
+    let work = Work::new();
+    for (schema, candidate, member) in [
+        (br#"{"type":"string","type":"integer"}"#.as_slice(), b"1".as_slice(), "type"),
+        (
+            br#"{"type":"object","additionalProperties":false,"properties":{"name":{"type":"integer"},"\u006eame":{"type":"integer"}}}"#,
+            br#"{"name":1}"#,
+            "name",
+        ),
+        (br#"{"const":{"nested":[{"x":false,"x":true}]}}"#, br#"{"nested":[{"x":true}]}"#, "x"),
+    ] {
+        let path = work.write("duplicate.json", schema);
+        failure(
+            cli(&["--schema", path.to_str().unwrap()], candidate),
+            &format!("duplicate JSON member {member:?}"),
+        );
+    }
+}
+
+#[test]
 fn schema_cli_rejects_partial_or_oversized_documents() {
     let work = Work::new();
     let path = work.write("number.json", br#"{"type":"integer"}"#);
@@ -179,6 +199,17 @@ fn native_benchmark_validates_inputs_before_loading_models() {
             b"",
         ),
         "unique nonempty IDs",
+    );
+    let duplicate_schema = work.write("duplicate.json", br#"{"const":false,"const":true}"#);
+    failure(
+        cli(
+            &[
+                "--llama-bench", "missing-model", duplicate_schema.to_str().unwrap(),
+                duplicate.to_str().unwrap(), "48", "1", "4",
+            ],
+            b"",
+        ),
+        "duplicate JSON member \"const\"",
     );
 }
 
