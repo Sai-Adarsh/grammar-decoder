@@ -294,7 +294,7 @@ fn native_model_rejects_an_oversized_later_prompt_before_emitting_rows() {
             ],
             b"",
         ),
-        "prompt \"too-long\" must fit the model context",
+        "benchmark prompt \"too-long\": prompt must fit the model context",
     );
 }
 
