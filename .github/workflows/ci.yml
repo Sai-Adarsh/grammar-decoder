@@ -66,7 +66,7 @@ jobs:
         run: cargo +1.87.0 build --locked --release --features native-llama
       - name: Run the native test suite
         run: cargo +1.87.0 test --locked --release --features native-llama
-      - name: Generate and validate JSON with TinyStories
+      - name: Run TinyStories generation and benchmark input regressions
         run: >-
           cargo +1.87.0 test --locked --release --features native-llama
-          native_model_emits_independently_validated_json_and_full_logit_rows -- --ignored --exact
+          native_model_ -- --ignored

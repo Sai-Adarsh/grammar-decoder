@@ -274,6 +274,30 @@ fn native_model_emits_independently_validated_json_and_full_logit_rows() {
     }
 }
 
+#[cfg(feature = "native-llama")]
+#[test]
+#[ignore = "requires the cached TinyStories GGUF in GRAMMAR_TEST_MODEL"]
+fn native_model_rejects_an_oversized_later_prompt_before_emitting_rows() {
+    let model = std::env::var("GRAMMAR_TEST_MODEL").expect("set GRAMMAR_TEST_MODEL");
+    let work = Work::new();
+    let schema = work.write("schema.json", include_bytes!("../examples/scene.schema.json"));
+    let mut prompts: Vec<Value> =
+        serde_json::from_slice(include_bytes!("../examples/scene-prompts.json")).unwrap();
+    prompts.truncate(1);
+    prompts.push(json!({"id":"too-long","prompt":" dragon".repeat(4096)}));
+    let prompts = work.write("prompts.json", serde_json::to_vec(&prompts).unwrap());
+    failure(
+        cli(
+            &[
+                "--llama-bench", &model, schema.to_str().unwrap(), prompts.to_str().unwrap(),
+                "48", "1", "1",
+            ],
+            b"",
+        ),
+        "benchmark prompt \"too-long\": prompt must fit the model context",
+    );
+}
+
 fn tokenizer() -> Value {
     let mut vocab = Map::new();
     for id in 0..50_253 {

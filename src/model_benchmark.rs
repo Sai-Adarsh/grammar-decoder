@@ -211,6 +211,13 @@ pub fn run(
     if max_tokens >= limit {
         return Err("MAX_TOKENS leaves no space for the prompt".into());
     }
+    // Reject a bad prompt before publishing the config or any sample rows.
+    // Each timed request still includes its own tokenization.
+    for prompt in &prompts {
+        model
+            .tokenize(&prompt.prompt, limit - max_tokens)
+            .map_err(|error| format!("benchmark prompt {:?}: {error}", prompt.id))?;
+    }
     let start = Instant::now();
     let tokens = model.tokens()?;
     let token_pieces_time = start.elapsed();
