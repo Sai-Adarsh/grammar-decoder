@@ -1,4 +1,5 @@
 mod mask_benchmark;
+mod schema_input;
 #[cfg(feature = "native-llama")]
 mod native_llama;
 #[cfg(feature = "native-llama")]
@@ -6,7 +7,6 @@ mod model_benchmark;
 
 use grammar_decoder::{decode, json_schema, DecodeError, DecodeOptions, Generation, LogitSource};
 use std::error::Error;
-use std::fs;
 use std::io::{self, Read};
 use std::path::Path;
 use std::process::ExitCode;
@@ -52,7 +52,6 @@ fn fixture() -> Result<Generation, Box<dyn Error>> {
 }
 
 const BYTE_EOS: usize = 256;
-const MAX_SCHEMA_INPUT: usize = 64 * 1024;
 const MAX_CANDIDATE_INPUT: usize = 16 * 1024;
 
 struct CandidateLogits<'a> {
@@ -73,8 +72,7 @@ impl LogitSource for CandidateLogits<'_> {
 }
 
 fn schema_demo(path: &Path) -> Result<Generation, Box<dyn Error>> {
-    let schema_bytes = read_bounded(fs::File::open(path)?, MAX_SCHEMA_INPUT, "schema")?;
-    let schema = serde_json::from_slice(&schema_bytes)?;
+    let schema = schema_input::read(path)?;
     let grammar = json_schema::compile(&schema)?;
     let input = read_bounded(io::stdin().lock(), MAX_CANDIDATE_INPUT, "candidate")?;
     let is_content = |&byte: &u8| !matches!(byte, b' ' | b'\t' | b'\r' | b'\n');

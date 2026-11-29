@@ -23,11 +23,6 @@ struct Prompt {
     prompt: String,
 }
 
-fn read_json<T: serde::de::DeserializeOwned>(path: &Path, label: &str) -> Result<T> {
-    let bytes = super::read_bounded(File::open(path)?, 64 * 1024, label)?;
-    Ok(serde_json::from_slice(&bytes)?)
-}
-
 fn bounded_number(input: &OsStr, limit: usize, name: &str) -> Result<usize> {
     input
         .to_str()
@@ -191,10 +186,11 @@ pub fn run(
     let max_tokens = bounded_number(tokens, 256, "MAX_TOKENS")?;
     let pairs = bounded_number(pairs, 50, "PAIRS")?;
     let threads = bounded_number(threads, 64, "THREADS")? as i32;
-    let schema: Value = read_json(schema_path, "schema")?;
+    let schema = crate::schema_input::read(schema_path)?;
     let grammar = json_schema::compile(&schema)?;
     let validator = jsonschema::draft202012::new(&schema)?;
-    let prompts: Vec<Prompt> = read_json(prompts_path, "prompts")?;
+    let prompt_bytes = super::read_bounded(File::open(prompts_path)?, 64 * 1024, "prompts")?;
+    let prompts: Vec<Prompt> = serde_json::from_slice(&prompt_bytes)?;
     let mut ids = HashSet::new();
     if prompts.is_empty()
         || prompts.len() > 32
