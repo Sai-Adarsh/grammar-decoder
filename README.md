@@ -2,19 +2,19 @@
 
 ## What it is
 
-A Rust sampler that constrains model output to a grammar, including JSON from supported schemas.
+A Rust sampler that masks tokens with an Earley parser. It can generate compact JSON for a subset of Draft 2020-12 schemas.
 
 ## How to run
 
-The demo prints a JSON tool call.
+Run the logit fixture to print a JSON tool call.
 
 ```sh
 cargo run --locked --release
 ```
 
-## Other things
+## Reference
 
-- [JSON Schema and supported features](docs/reference.md#decode-with-a-json-schema)
-- [Run TinyStories with llama.cpp](docs/reference.md#run-a-real-model-with-llamacpp)
-- [GPT-2 mask benchmark](docs/reference.md#masking-with-the-gpt-2-vocabulary)
-- [Full reference](docs/reference.md)
+- [Decode JSON from a schema](docs/reference.md#decode-with-a-json-schema)
+- [Benchmark TinyStories with llama.cpp](docs/reference.md#run-a-real-model-with-llamacpp)
+- [Benchmark GPT-2 token masks](docs/reference.md#masking-with-the-gpt-2-vocabulary)
+- [Model integration and tests](docs/reference.md#model-integration)
